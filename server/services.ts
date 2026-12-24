@@ -559,7 +559,7 @@ export function createBookingStore(initialServices: ServiceRecord[]) {
 
       const { service, customer_name, customer_email, selected_slot, notes } = validation.data;
       const booking: BookingRecord = {
-        booking_id: `BK-2026-${nextSequence}`,
+        booking_id: `BK-${new Date().getFullYear()}-${nextSequence}`,
         service_id: service.service_id,
         service_name: service.name,
         duration_min: service.duration_min,
