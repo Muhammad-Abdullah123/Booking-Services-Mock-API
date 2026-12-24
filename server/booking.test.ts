@@ -45,54 +45,7 @@ test('TEST 1: normal booking creates confirmed record and marks slot reserved', 
 
   assert.equal(result.ok, true);
   if (result.ok) {
-    assert.match(result.booking.booking_id, new RegExp(`^BK-${new Date().getFullYear()}-1001import test from 'node:test';
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import {
-  parseServicesCsv,
-  createBookingStore,
-  filterAndSortServices,
-  validateServiceId,
-  validateScenario,
-} from './services.ts';
-
-const sampleCsv = fs.readFileSync(path.resolve('data/services.csv'), 'utf8');
-
-test('parses synthetic CSV preserving exact 5 required field names', () => {
-  const services = parseServicesCsv(sampleCsv);
-  assert.equal(services.length, 6);
-  const first = services[0];
-  assert.equal(first.service_id, 'SVC-101');
-  assert.equal(first.name, 'Brand Strategy & Positioning Audit');
-  assert.equal(first.duration_min, 90);
-  assert.equal(first.price, 28000);
-  assert.equal(first.available_slot, '2026-12-28T10:00:00+05:00');
-});
-
-test('preserves blank available_slot without silently inventing a value', () => {
-  const csvWithMissing = [
-    'service_id,name,duration_min,price,available_slot',
-    'SVC-999,Discovery Session,45,12000,',
-  ].join('\n');
-  const services = parseServicesCsv(csvWithMissing);
-  assert.equal(services.length, 1);
-  assert.equal(services[0].available_slot, '');
-});
-
-test('TEST 1: normal booking creates confirmed record and marks slot reserved', () => {
-  const store = createBookingStore(parseServicesCsv(sampleCsv));
-  const result = store.createBooking({
-    service_id: 'SVC-101',
-    customer_name: 'Amina Tariq',
-    customer_email: 'amina@example.com',
-    selected_slot: '2026-12-28T10:00:00+05:00',
-    notes: 'Preparing product launch positioning.',
-  });
-
-  assert.equal(result.ok, true);
-  if (result.ok) {
-    ));
+    assert.match(result.booking.booking_id, new RegExp('^BK-' + new Date().getFullYear() + '-1001$'));
     assert.equal(result.booking.price, 28000);
     assert.equal(result.booking.status, 'confirmed');
   }
