@@ -11,7 +11,8 @@ import {
 } from './server/services.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const IS_PRODUCTION =
+  process.env.NODE_ENV === 'production' || process.argv.includes('--production');
 
 // Load synthetic practice dataset once at startup with safe path resolution
 const dataDir = path.resolve(process.cwd(), 'data');
