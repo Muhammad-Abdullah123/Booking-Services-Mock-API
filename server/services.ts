@@ -84,6 +84,35 @@ export const SERVICE_ID_REGEX = /^SVC-\d{3}$/;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const ISO_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/;
 
+export function isValidIsoDateTime(value: string): boolean {
+  if (!ISO_DATETIME_REGEX.test(value)) return false;
+
+  const parts = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(Z|[+-](\\d{2}):(\\d{2}))$/.exec(value);
+  if (!parts) return false;
+
+  const [, year, month, day, hour, minute, second, zone, offsetHour, offsetMinute] = parts;
+  const date = new Date(0);
+  date.setUTCFullYear(Number(year), Number(month) - 1, Number(day));
+  date.setUTCHours(Number(hour), Number(minute), Number(second), 0);
+
+  if (
+    date.getUTCFullYear() !== Number(year) ||
+    date.getUTCMonth() !== Number(month) - 1 ||
+    date.getUTCDate() !== Number(day) ||
+    Number(hour) > 23 ||
+    Number(minute) > 59 ||
+    Number(second) > 59
+  ) return false;
+
+  if (zone !== 'Z') {
+    const hours = Number(offsetHour);
+    const minutes = Number(offsetMinute);
+    if (hours > 14 || minutes > 59 || (hours === 14 && minutes !== 0)) return false;
+  }
+
+  return true;
+}
+
 const ALLOWED_SCENARIOS = new Set<ScenarioMode>(['normal', 'empty', 'error']);
 
 const SERVICE_METADATA: Record<string, ServiceMeta> = {
@@ -519,7 +548,7 @@ export function validateBookingPayload(
     typeof body.selected_slot === 'string' ? body.selected_slot.trim() : '';
   if (!selectedSlot) {
     fieldErrors.selected_slot = 'Please choose an available date and time slot.';
-  } else if (!ISO_DATETIME_REGEX.test(selectedSlot) || Number.isNaN(Date.parse(selectedSlot))) {
+  } else if (!isValidIsoDateTime(selectedSlot)) {
     fieldErrors.selected_slot = 'Selected slot must be a valid ISO 8601 date-time.';
   }
 
