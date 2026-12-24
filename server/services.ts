@@ -185,46 +185,90 @@ const SERVICE_METADATA: Record<string, ServiceMeta> = {
   },
 };
 
-export function parseCsvLine(line: string): string[] {
-  const fields: string[] = [];
-  let current = '';
+/**
+ * Parse RFC 4180-style CSV records, including escaped quotes and quoted
+ * fields that contain commas or line breaks. Invalid quote sequences fail
+ * fast instead of silently shifting columns.
+ */
+export function parseCsvRecords(csvText: string): string[][] {
+  const input = csvText.replace(/^\uFEFF/, '');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
   let inQuotes = false;
+  let quoteClosed = false;
 
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i += 1;
+  for (let index = 0; index < input.length; index += 1) {
+    const char = input[index];
+
+    if (inQuotes) {
+      if (char === '"') {
+        if (input[index + 1] === '"') {
+          field += '"';
+          index += 1;
+        } else {
+          inQuotes = false;
+          quoteClosed = true;
+        }
       } else {
-        inQuotes = !inQuotes;
+        field += char;
       }
-    } else if (ch === ',' && !inQuotes) {
-      fields.push(current.trim());
-      current = '';
+      continue;
+    }
+
+    if (quoteClosed && char !== ',' && char !== '\r' && char !== '\n' && char !== ' ' && char !== '\t') {
+      throw new Error('Invalid CSV: unexpected character after a closing quote.');
+    }
+
+    if (char === '"' && field.trim() === '' && !quoteClosed) {
+      field = '';
+      inQuotes = true;
+    } else if (char === ',') {
+      row.push(field.trim());
+      field = '';
+      quoteClosed = false;
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && input[index + 1] === '\n') index += 1;
+      row.push(field.trim());
+      if (row.some((value) => value !== '') || field !== '') rows.push(row);
+      row = [];
+      field = '';
+      quoteClosed = false;
     } else {
-      current += ch;
+      field += char;
     }
   }
 
-  fields.push(current.trim());
-  return fields;
+  if (inQuotes) {
+    throw new Error('Invalid CSV: quoted field was not closed.');
+  }
+
+  if (row.length > 0 || field.length > 0 || quoteClosed) {
+    row.push(field.trim());
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+/** Backward-compatible helper for a single physical CSV line. */
+export function parseCsvLine(line: string): string[] {
+  const rows = parseCsvRecords(line);
+  return rows[0] ?? [];
 }
 
 export function parseServicesCsv(csvText: string): ServiceRecord[] {
-  const lines = csvText
-    .replace(/^\uFEFF/, '')
-    .split(/\r?\n/)
-    .filter((line) => line.trim().length > 0);
+  const rows = parseCsvRecords(csvText);
+  if (rows.length === 0) return [];
 
-  if (lines.length === 0) {
-    return [];
+  const headers = rows[0];
+  if (new Set(headers).size !== headers.length) {
+    throw new Error('Invalid CSV: duplicate column names are not allowed.');
   }
 
-  const headers = parseCsvLine(lines[0]);
   for (const field of REQUIRED_CSV_FIELDS) {
     if (!headers.includes(field)) {
-      throw new Error(`Missing required CSV column: ${field}`);
+      throw new Error(\`Missing required CSV column: \${field}\`);
     }
   }
 
@@ -237,29 +281,46 @@ export function parseServicesCsv(csvText: string): ServiceRecord[] {
   };
 
   const records: ServiceRecord[] = [];
-  for (let row = 1; row < lines.length; row += 1) {
-    const cols = parseCsvLine(lines[row]);
-    const serviceId = cols[idx.service_id] ?? '';
-    const name = cols[idx.name] ?? '';
-    const rawDuration = cols[idx.duration_min] ?? '';
-    const rawPrice = cols[idx.price] ?? '';
-    const availableSlot = cols[idx.available_slot] ?? '';
+  const seenIds = new Set<string>();
 
-    const parsedDuration =
-      rawDuration === '' ? null : Number.isFinite(Number(rawDuration)) ? Number(rawDuration) : null;
-    const parsedPrice =
-      rawPrice === '' ? null : Number.isFinite(Number(rawPrice)) ? Number(rawPrice) : null;
+  for (let rowIndex = 1; rowIndex < rows.length; rowIndex += 1) {
+    const cols = rows[rowIndex];
+    if (cols.every((value) => value === '') && cols.length === 1) continue;
 
-    if (!serviceId) {
-      continue;
+    if (cols.length !== headers.length) {
+      throw new Error(
+        \`Invalid CSV row \${rowIndex + 1}: expected \${headers.length} columns, received \${cols.length}.\`
+      );
     }
+
+    const serviceId = cols[idx.service_id];
+    const name = cols[idx.name];
+    const rawDuration = cols[idx.duration_min];
+    const rawPrice = cols[idx.price];
+    const availableSlot = cols[idx.available_slot];
+
+    if (!serviceId || !name) {
+      throw new Error(\`Invalid CSV row \${rowIndex + 1}: service_id and name are required.\`);
+    }
+    if (seenIds.has(serviceId)) {
+      throw new Error(\`Invalid CSV row \${rowIndex + 1}: duplicate service_id "\${serviceId}".\`);
+    }
+    seenIds.add(serviceId);
+
+    const parseOptionalNonNegativeInteger = (raw: string, fieldName: string): number | null => {
+      if (raw === '') return null;
+      const value = Number(raw);
+      if (!Number.isSafeInteger(value) || value < 0) {
+        throw new Error(\`Invalid CSV row \${rowIndex + 1}: \${fieldName} must be a non-negative integer or blank.\`);
+      }
+      return value;
+    };
 
     records.push({
       service_id: serviceId,
       name,
-      duration_min: parsedDuration,
-      price: parsedPrice,
-      // Preserve raw CSV slot value exactly (including empty string if missing)
+      duration_min: parseOptionalNonNegativeInteger(rawDuration, 'duration_min'),
+      price: parseOptionalNonNegativeInteger(rawPrice, 'price'),
       available_slot: availableSlot,
     });
   }
