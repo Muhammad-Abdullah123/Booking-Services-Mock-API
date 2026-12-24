@@ -223,6 +223,8 @@ export function parseCsvRecords(csvText: string): string[][] {
     if (char === '"' && field.trim() === '' && !quoteClosed) {
       field = '';
       inQuotes = true;
+    } else if (char === '"' && !quoteClosed) {
+      throw new Error('Invalid CSV: quote found inside an unquoted field.');
     } else if (char === ',') {
       row.push(field.trim());
       field = '';
@@ -268,7 +270,7 @@ export function parseServicesCsv(csvText: string): ServiceRecord[] {
 
   for (const field of REQUIRED_CSV_FIELDS) {
     if (!headers.includes(field)) {
-      throw new Error(\`Missing required CSV column: \${field}\`);
+      throw new Error(`Missing required CSV column: ${field}`);
     }
   }
 
@@ -289,7 +291,7 @@ export function parseServicesCsv(csvText: string): ServiceRecord[] {
 
     if (cols.length !== headers.length) {
       throw new Error(
-        \`Invalid CSV row \${rowIndex + 1}: expected \${headers.length} columns, received \${cols.length}.\`
+        `Invalid CSV row ${rowIndex + 1}: expected ${headers.length} columns, received ${cols.length}.`
       );
     }
 
@@ -300,10 +302,10 @@ export function parseServicesCsv(csvText: string): ServiceRecord[] {
     const availableSlot = cols[idx.available_slot];
 
     if (!serviceId || !name) {
-      throw new Error(\`Invalid CSV row \${rowIndex + 1}: service_id and name are required.\`);
+      throw new Error(`Invalid CSV row ${rowIndex + 1}: service_id and name are required.`);
     }
     if (seenIds.has(serviceId)) {
-      throw new Error(\`Invalid CSV row \${rowIndex + 1}: duplicate service_id "\${serviceId}".\`);
+      throw new Error(`Invalid CSV row ${rowIndex + 1}: duplicate service_id "${serviceId}".`);
     }
     seenIds.add(serviceId);
 
@@ -311,7 +313,7 @@ export function parseServicesCsv(csvText: string): ServiceRecord[] {
       if (raw === '') return null;
       const value = Number(raw);
       if (!Number.isSafeInteger(value) || value < 0) {
-        throw new Error(\`Invalid CSV row \${rowIndex + 1}: \${fieldName} must be a non-negative integer or blank.\`);
+        throw new Error(`Invalid CSV row ${rowIndex + 1}: ${fieldName} must be a non-negative integer or blank.`);
       }
       return value;
     };
