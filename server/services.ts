@@ -87,7 +87,7 @@ export const ISO_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]
 export function isValidIsoDateTime(value: string): boolean {
   if (!ISO_DATETIME_REGEX.test(value)) return false;
 
-  const parts = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(Z|[+-](\\d{2}):(\\d{2}))$/.exec(value);
+  const parts = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(Z|[+-]([0-9]{2}):([0-9]{2}))$/.exec(value);
   if (!parts) return false;
 
   const [, year, month, day, hour, minute, second, zone, offsetHour, offsetMinute] = parts;
