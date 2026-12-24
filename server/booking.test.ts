@@ -132,6 +132,21 @@ test('TEST 3: invalid or unavailable booking slot is rejected with 400', () => {
   }
 });
 
+test('ISO date-time validation rejects impossible calendar dates and offsets', () => {
+  const store = createBookingStore(parseServicesCsv(sampleCsv));
+  const result = store.createBooking({
+    service_id: 'SVC-101',
+    customer_name: 'Test User',
+    customer_email: 'test@example.com',
+    selected_slot: '2026-02-30T10:00:00+05:00',
+  });
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.equal(result.code, 'VALIDATION_ERROR');
+    assert.ok(result.fieldErrors.selected_slot);
+  }
+});
+
 test('duplicate booking for the same service and slot returns 409 conflict', () => {
   const store = createBookingStore(parseServicesCsv(sampleCsv));
   const payload = {
