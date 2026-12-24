@@ -1,0 +1,6 @@
+{
+  "name": "Northstar Studio",
+  "description": "Responsive consulting and digital studio service booking platform with mock REST API integration, validation, booking history, and persistent light/dark themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

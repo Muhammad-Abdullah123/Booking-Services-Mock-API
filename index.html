@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Northstar Studio — Service Booking Platform</title>
+    <meta
+      name="description"
+      content="Responsive consulting and digital studio service booking platform with mock REST API integration, validation, booking history, and persistent light/dark themes."
+    />
+    <meta property="og:title" content="Northstar Studio — Service Booking Platform" />
+    <meta
+      property="og:description"
+      content="Responsive consulting and digital studio service booking platform with mock REST API integration, validation, booking history, and persistent light/dark themes."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Anti-flash theme bootstrap: applies stored or OS preference before first paint -->
+    <script>
+      (function () {
+        var theme = 'dark';
+        try {
+          var saved = window.localStorage.getItem('ns_theme');
+          if (saved === 'light' || saved === 'dark') {
+            theme = saved;
+          } else if (
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches
+          ) {
+            theme = 'light';
+          }
+        } catch (_err) {
+          theme = 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand-mark" href="#home">Northstar Studio</a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#services">Services</a>
+          <a href="#process">Process</a>
+          <a href="#bookings">Bookings</a>
+          <a href="#api">API Specs</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Switch color theme"
+            aria-pressed="false"
+            title="Toggle light or dark theme"
+          >
+            <svg
+              class="icon-sun"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg
+              class="icon-moon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-primary btn-sm" id="header-book-btn">
+            Book Session
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="#services">Services</a>
+          <a href="#process">Process</a>
+          <a href="#bookings">Bookings</a>
+          <a href="#api">API Specs</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero Section -->
+      <section class="hero-section" id="home">
+        <div class="container">
+          <div class="hero-split">
+            <div class="hero-copy">
+              <p class="section-kicker">Consulting &amp; Digital Studio · Task 03 Mock API</p>
+              <h1 class="hero-title">Book focused strategy, design, and engineering sessions.</h1>
+              <p class="hero-subtitle">
+                Browse studio services loaded live from our mock REST API, inspect transparent PKR
+                pricing and ISO time slots, and complete validated bookings with instant confirmation.
+              </p>
+              <div class="hero-cta-row">
+                <a class="btn btn-primary" href="#services">Browse Services</a>
+                <a class="btn btn-ghost" href="#bookings">View Booking History</a>
+              </div>
+            </div>
+
+            <div class="hero-media">
+              <div class="media-frame hero-media-frame">
+                <img
+                  src="/src/assets/images/hero_digital_studio_1798140785955.jpg"
+                  alt="Modern Northstar Studio consulting room at twilight with glass walls and conference table"
+                  referrerpolicy="no-referrer"
+                  loading="eager"
+                />
+                <div class="media-fallback" aria-hidden="true">
+                  <span>Northstar Studio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <dl class="hero-metrics" aria-label="Platform highlights">
+            <div class="metric-item">
+              <dt>Services</dt>
+              <dd class="mono tabular" id="metric-services">—</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Session Rates</dt>
+              <dd class="mono tabular">PKR 15,000–38,000</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Time Format</dt>
+              <dd class="mono tabular">ISO 8601 (PKT)</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Bookings Logged</dt>
+              <dd class="mono tabular" id="metric-bookings">0</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Services Directory -->
+      <section class="section" id="services" aria-labelledby="services-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Service Directory</p>
+              <h2 class="section-title" id="services-heading">Available Studio Sessions</h2>
+            </div>
+            <p class="section-count mono tabular" id="services-count" aria-live="polite">
+              Loading services…
+            </p>
+          </div>
+
+          <div class="toolbar" role="region" aria-label="Search and filter services">
+            <div class="search-field">
+              <label class="sr-only" for="service-search">Search services</label>
+              <svg
+                class="search-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="service-search"
+                name="search"
+                placeholder="Search by service name, topic, or ID…"
+                autocomplete="off"
+                maxlength="80"
+              />
+            </div>
+
+            <div class="duration-tabs" role="group" aria-label="Filter by session duration">
+              <button type="button" class="seg-btn active" data-duration="all">All</button>
+              <button type="button" class="seg-btn" data-duration="short">≤ 60 min</button>
+              <button type="button" class="seg-btn" data-duration="standard">61–90 min</button>
+              <button type="button" class="seg-btn" data-duration="extended">&gt; 90 min</button>
+            </div>
+
+            <div class="toolbar-selects">
+              <div class="select-wrap">
+                <label class="sr-only" for="service-sort">Sort services</label>
+                <select id="service-sort" name="sort">
+                  <option value="default">Sort: Featured</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="duration_asc">Duration: Shortest</option>
+                </select>
+              </div>
+
+              <div class="select-wrap">
+                <label class="sr-only" for="api-scenario">Simulated API mode</label>
+                <select id="api-scenario" name="scenario" title="Switch mock API response mode for testing">
+                  <option value="normal">API Mode: Normal</option>
+                  <option value="empty">API Mode: Empty</option>
+                  <option value="error">API Mode: Simulate Error</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="services-grid"
+            id="services-grid"
+            aria-live="polite"
+            aria-busy="true"
+          ></div>
+        </div>
+      </section>
+
+      <!-- Booking Process -->
+      <section class="section section-muted" id="process" aria-labelledby="process-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">How It Works</p>
+              <h2 class="section-title" id="process-heading">From discovery to confirmed slot</h2>
+            </div>
+          </div>
+
+          <ol class="process-grid">
+            <li class="process-step">
+              <span class="step-index mono">01</span>
+              <h3>Browse live services</h3>
+              <p>
+                The directory queries <code>GET /api/services</code> using <code>fetch()</code> and
+                validates every record before rendering.
+              </p>
+            </li>
+            <li class="process-step">
+              <span class="step-index mono">02</span>
+              <h3>Inspect details &amp; open slots</h3>
+              <p>
+                Selecting a session calls <code>GET /api/services/:id</code> to retrieve exact
+                duration, PKR fee, deliverables, and booked slot status.
+              </p>
+            </li>
+            <li class="process-step">
+              <span class="step-index mono">03</span>
+              <h3>Submit &amp; confirm booking</h3>
+              <p>
+                Validated inputs post to <code>POST /api/bookings</code>. Successful reservations
+                update both slot availability and history immediately.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Booking History -->
+      <section class="section" id="bookings" aria-labelledby="bookings-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Simulated Session History</p>
+              <h2 class="section-title" id="bookings-heading">Your Bookings</h2>
+              <p class="section-note">
+                Practice records stored in server memory for this session only. No real payments or
+                personal accounts are processed.
+              </p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-bookings-btn">
+              Refresh Bookings
+            </button>
+          </div>
+
+          <div id="bookings-container" aria-live="polite" aria-busy="true"></div>
+        </div>
+      </section>
+
+      <!-- Mock API Contract Reference -->
+      <section class="section section-muted" id="api" aria-labelledby="api-heading">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Proposed Mock API</p>
+              <h2 class="section-title" id="api-heading">REST Endpoint Reference</h2>
+              <p class="section-note">
+                No endpoints were supplied in the assignment folder. All routes below are proposed
+                mock endpoints serving the exact five CSV fields.
+              </p>
+            </div>
+          </div>
+
+          <div class="api-split">
+            <div class="api-endpoints-list" role="list">
+              <div class="endpoint-row" role="listitem">
+                <div class="endpoint-meta">
+                  <span class="method-label method-get mono">GET</span>
+                  <code class="endpoint-path">/api/services</code>
+                </div>
+                <p class="endpoint-desc">
+                  Returns studio services preserving <code>service_id</code>, <code>name</code>,
+                  <code>duration_min</code>, <code>price</code>, and <code>available_slot</code>.
+                </p>
+                <button
+                  type="button"
+                  class="btn-link endpoint-inspect-btn"
+                  data-inspect="/api/services"
+                >
+                  Inspect JSON
+                </button>
+              </div>
+
+              <div class="endpoint-row" role="listitem">
+                <div class="endpoint-meta">
+                  <span class="method-label method-get mono">GET</span>
+                  <code class="endpoint-path">/api/services/:id</code>
+                </div>
+                <p class="endpoint-desc">
+                  Returns a single service with schedule slots, or <code>400</code>/<code>404</code>
+                  for malformed or unknown IDs.
+                </p>
+                <button
+                  type="button"
+                  class="btn-link endpoint-inspect-btn"
+                  data-inspect="/api/services/SVC-101"
+                >
+                  Inspect SVC-101
+                </button>
+              </div>
+
+              <div class="endpoint-row" role="listitem">
+                <div class="endpoint-meta">
+                  <span class="method-label method-post mono">POST</span>
+                  <code class="endpoint-path">/api/bookings</code>
+                </div>
+                <p class="endpoint-desc">
+                  Validates inputs and slot availability; returns <code>201</code> on success,
+                  <code>400</code> on bad input, or <code>409</code> on duplicate slot.
+                </p>
+              </div>
+
+              <div class="endpoint-row" role="listitem">
+                <div class="endpoint-meta">
+                  <span class="method-label method-get mono">GET</span>
+                  <code class="endpoint-path">/api/bookings</code>
+                </div>
+                <p class="endpoint-desc">
+                  Lists simulated confirmed bookings created during the active server session.
+                </p>
+                <button
+                  type="button"
+                  class="btn-link endpoint-inspect-btn"
+                  data-inspect="/api/bookings"
+                >
+                  Inspect JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="api-preview-panel">
+              <div class="api-preview-header">
+                <span class="mono" id="api-preview-url">GET /api/services</span>
+                <span class="mono" id="api-preview-status">Ready</span>
+              </div>
+              <pre class="api-preview-body mono" id="api-preview-body" tabindex="0">Select "Inspect JSON" on any GET endpoint to view a live mock API response.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a class="brand-mark" href="#home">Northstar Studio</a>
+          <p class="footer-copy">
+            Simulated consulting booking platform built with Vanilla HTML5, CSS3, ES6+ JavaScript,
+            and Express mock REST endpoints.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="#services">Services</a>
+          <a href="#process">Process</a>
+          <a href="#bookings">Bookings</a>
+          <a href="#api">API Specs</a>
+        </nav>
+
+        <p class="footer-meta">Synthetic practice dataset · Currency: PKR · No real payments</p>
+      </div>
+    </footer>
+
+    <!-- Native accessible dialog for Service Details, Slot Selection, Booking Form & Confirmation -->
+    <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-shell" id="dialog-content"></div>
+    </dialog>
+
+    <!-- Accessible toast notifications -->
+    <div
+      class="toast-region"
+      id="toast-region"
+      aria-live="polite"
+      aria-atomic="false"
+    ></div>
+
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>

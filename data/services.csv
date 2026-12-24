@@ -1,0 +1,7 @@
+service_id,name,duration_min,price,available_slot
+SVC-101,Brand Strategy & Positioning Audit,90,28000,2026-12-28T10:00:00+05:00
+SVC-102,UI/UX Interface & Usability Review,60,18500,2026-12-28T14:00:00+05:00
+SVC-103,Web Architecture Consultation,90,32000,2026-12-29T11:00:00+05:00
+SVC-104,Performance & Accessibility Audit,60,22000,2026-12-29T15:30:00+05:00
+SVC-105,API Integration & Workflow Workshop,120,38000,2026-12-30T10:30:00+05:00
+SVC-106,Conversion Funnel & Copywriting Clinic,45,15000,2026-12-30T14:30:00+05:00
