@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Automated Unit Tests (`npx --yes tsx --test server/booking.test.ts`)
+## 1. Automated Unit Tests (`npm test`)
 
 | # | Test Case | Result |
 |---|---|---|
@@ -17,9 +17,9 @@
 | 5 | Invalid or unavailable booking slot returns `400` | Pass |
 | 6 | Duplicate booking for same service and slot returns `409 Conflict` | Pass |
 | 7 | Malformed service ID rejected and unknown ID returns `404` | Pass |
-| 8 | Search filter, duration filter, sorting, and scenario allowlist | Pass |
+| 8 | CSV parser supports quoted commas, escaped quotes, and multiline fields | Pass |\n| 9 | CSV parser rejects malformed quotes, inconsistent columns, and duplicate IDs | Pass |\n| 10 | ISO date-time validation rejects impossible calendar dates and offsets | Pass |\n| 11 | Search filter, duration filter, sorting, and scenario allowlist | Pass |
 
-**Actual Runner Summary:** `8 tests, 8 pass, 0 fail`.
+**Latest GitHub Actions Summary:** `11 tests, 11 pass, 0 fail` on Node.js 22.24.0. TypeScript checks (`tsc --noEmit`) and the Vite production build also completed successfully.\n\n**CI Run:** https://github.com/Muhammad-Abdullah123/Booking-Services-Mock-API/actions/runs/51658680260
 
 ---
 
