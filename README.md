@@ -1,105 +1,334 @@
-# Northstar Studio — Service Booking Platform
+<!--
+  Northstar Studio — Service Booking Platform
+  Documentation is kept aligned with the implemented mock API and TEST-REPORT.md.
+-->
 
-A responsive, accessible consulting and digital studio service booking platform built for **Web Development Internship — Task 03: Integrate Mock API**.
+<div align="center">
 
-The frontend uses **pure semantic HTML5, modern CSS3, and modular Vanilla ES6+ JavaScript** (no React, Angular, or Vue) paired with a local **Express mock REST API** serving synthetic practice data from `data/services.csv`.
+# Northstar Studio
+### Service Booking Platform · Mock REST API Integration
 
----
+A responsive service-booking experience built with semantic HTML, modern CSS, Vanilla JavaScript, and an Express-based mock REST API.
 
-## Features
+<p>
+  <a href="https://github.com/Muhammad-Abdullah123/Booking-Services-Mock-API/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Muhammad-Abdullah123/Booking-Services-Mock-API/ci.yml?branch=main&style=for-the-badge&label=CI" /></a>
+  <img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+  <img alt="Express" src="https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white" />
+  <img alt="License" src="https://img.shields.io/badge/License-Private-lightgrey?style=for-the-badge" />
+</p>
 
-- Professional studio homepage with clear typography and responsive layout.
-- Live service listing loaded via `fetch()` (`GET /api/services`) with search, duration filtering, and sorting.
-- Service detail modal (`GET /api/services/:id`) with deliverables, exact raw CSV slot info, and interactive ISO 8601 time-slot selection.
-- Validated booking form (`POST /api/bookings`) with inline field-level error handling, duplicate-slot conflict checks (`409`), and structured booking confirmation receipts.
-- Simulated booking history (`GET /api/bookings`) with responsive desktop table / mobile stacked cards and live updates after booking.
-- Built-in **API Mode** selector (`Normal`, `Empty`, `Simulate Error`) plus live read-only **REST Endpoint Inspector** for transparent QA testing.
-- Instant **Light / Dark theme switcher** with system preference detection, `localStorage` persistence (`ns_theme`), and an anti-flash head bootstrap script.
-- Safe DOM rendering (`textContent` only — zero dynamic HTML injection).
+[Explore the repository](https://github.com/Muhammad-Abdullah123/Booking-Services-Mock-API) · [Report an issue](https://github.com/Muhammad-Abdullah123/Booking-Services-Mock-API/issues) · [View CI workflow](https://github.com/Muhammad-Abdullah123/Booking-Services-Mock-API/actions)
 
----
-
-## Architecture & Key Modules
-
-| Path | Responsibility |
-|---|---|
-| `data/services.csv` | Synthetic practice dataset preserving exact 5 fields (`service_id`, `name`, `duration_min`, `price`, `available_slot`) |
-| `server/services.ts` | Pure CSV parser, schedule builder, allowlist validators, and in-memory booking store |
-| `server/booking.test.ts` | Automated `node:test` unit tests covering CSV, missing slots, validation, conflicts, and filters |
-| `server.ts` | Express mock REST API (`/api/*`) + Vite/static frontend server on port `3000` |
-| `index.html` | Semantic HTML5 layout shell + anti-flash theme script |
-| `src/styles/tokens.css` | Dual-theme CSS custom properties (midnight navy/black dark + clean white/soft-grey light) |
-| `src/styles/base.css` | Reset, typography scale, focus indicators, reduced-motion rules, skip link |
-| `src/styles/components.css` | Header, hero, toolbar, cards, skeletons, table/cards, modal dialog, toast styles |
-| `src/js/config.js` | Shared constants, PKR currency formatter, ISO date-time (`PKT`) formatter |
-| `src/js/validators.js` | Client-side booking form checks and API response schema validation |
-| `src/js/errorHandler.js` | `ApiError` class and centralized user-safe error normalization |
-| `src/js/theme.js` | Accessible light/dark theme switcher with OS detection and safe `localStorage` handling |
-| `src/js/notifications.js` | `aria-live` toast notification manager capped at 2 active messages |
-| `src/js/api/httpClient.js` | Reusable `fetch()` + `async/await` wrapper with `AbortController` timeout |
-| `src/js/api/servicesApi.js` | Service endpoint client (`GET /api/services`, `GET /api/services/:id`) |
-| `src/js/api/bookingsApi.js` | Booking endpoint client (`GET /api/bookings`, `POST /api/bookings`) |
-| `src/js/ui/dom.js` | Safe DOM element factories (`textContent` only + URL allowlist) |
-| `src/js/ui/components.js` | Reusable card, skeleton, state panel, and booking history builders |
-| `src/js/ui/bookingModal.js` | Native accessible `<dialog>` service detail, slot selector, booking form, and receipt |
-| `src/js/main.js` | App controller wiring state, filters, QA scenario mode, and UI updates |
+</div>
 
 ---
 
-## Original-to-Output Workflow
+## Contents
 
-1. **Workspace inspection** — Verified starter template; documented missing assignment CSV/brief in `ASSUMPTIONS.md`.
-2. **Pre-implementation security review** — Authored `SECURITY-REVIEW.md` before coding UI/API routes.
-3. **Dataset & pure logic** — Created `data/services.csv`, pure `server/services.ts`, and `server/booking.test.ts` (`8/8` passing).
-4. **Mock REST API** — Built `server.ts` exposing proposed `/api/services`, `/api/services/:id`, and `/api/bookings` endpoints with HTTP status codes (`200`, `201`, `400`, `404`, `405`, `409`, `415`, `503`).
-5. **Frontend & themes** — Built modular Vanilla ES6+ UI, semantic HTML5 shell, and dual-theme CSS token system.
-6. **Validation & polish** — Ran unit tests, live `curl` HTTP contract checks, and headless Chromium visual/accessibility checks; resolved empty-notes `"null"` display and modal toast stacking.
-7. **Documentation** — Completed `SECURITY-REVIEW.md`, `ASSUMPTIONS.md`, `API-DOCUMENTATION.md`, `TEST-REPORT.md`, and `README.md`.
+- [Project overview](#-project-overview)
+- [Highlights](#-highlights)
+- [Screens and user journey](#-screens-and-user-journey)
+- [Architecture](#-architecture)
+- [API reference](#-api-reference)
+- [Getting started](#-getting-started)
+- [Testing and quality checks](#-testing-and-quality-checks)
+- [Project structure](#-project-structure)
+- [Important implementation notes](#-important-implementation-notes)
+- [Roadmap](#-roadmap)
+- [Documentation](#-documentation)
 
 ---
 
-## Data Integrity & Continuous Integration
+## 🚀 Project overview
 
-The mock API validates the source dataset before exposing it:
-- CSV parsing supports quoted commas, escaped quotes, and multiline values.
-- Malformed quoting, inconsistent column counts, duplicate service IDs, and invalid numeric values fail with a clear startup error.
-- Booking date-times are checked against real calendar dates and valid ISO 8601 timezone offsets.
-- Booking IDs use the current calendar year instead of a hardcoded year.
+**Northstar Studio** is a practice service-booking platform created for a web development internship task focused on integrating a mock API.
 
-GitHub Actions runs the unit tests, TypeScript checks, and production frontend build on pushes to `main`, `fix/**`, and `quality/**`, and on pull requests targeting `main`.
+Visitors can explore services, inspect service details, choose an available time slot, submit a booking, and review bookings created during the current server session. The interface also includes API test scenarios and a persistent light/dark theme.
 
-## Running & Testing Locally
+The frontend is built with **semantic HTML5, CSS3, and modular Vanilla ES6+ JavaScript**. The backend is a local **Node.js + Express** mock REST API. Service data is loaded from a synthetic CSV file.
+
+> **Scope note:** The API is a locally implemented mock service for development and learning. It is not a live third-party booking API, and bookings are stored in memory rather than a persistent database.
+
+## ✨ Highlights
+
+| Area | What is included |
+| --- | --- |
+| Service discovery | Live service listing, keyword search, duration filters, and sorting |
+| Service details | Accessible dialog with service information, deliverables, and available slots |
+| Booking flow | Client/server validation, slot checks, duplicate prevention, and confirmation receipt |
+| Booking history | Session-based booking list with responsive table and mobile card layouts |
+| API testing | Normal, empty-response, and simulated-error scenarios |
+| Theme | Light/dark switch, system preference detection, and `localStorage` persistence |
+| Resilience | Loading, empty, error, retry, and timeout states |
+| Safer rendering | Dynamic text is rendered with `textContent` rather than injecting HTML |
+| Accessibility | Semantic landmarks, keyboard-friendly dialog, focus indicators, skip link, and live regions |
+
+## 🧭 Screens and user journey
+
+The main user journey is:
+
+1. Open the studio homepage and browse available services.
+2. Search, filter, or sort the service list.
+3. Open a service to review its details and available time slots.
+4. Complete the booking form and submit the request.
+5. Review the confirmation receipt and updated booking history.
+
+### API scenario controls
+
+The built-in API Mode selector helps exercise frontend states without changing source data:
+
+- **Normal:** returns the available services or current session bookings.
+- **Empty:** returns a successful response with an empty collection.
+- **Simulate Error:** returns a simulated `503 Service Unavailable` response.
+
+The REST Endpoint Inspector provides a read-only view of the local API routes for development and QA.
+
+## 🏗️ Architecture
+
+The application separates page orchestration, API communication, validation, and DOM rendering.
+
+```mermaid
+flowchart TD
+    A[User interface] --> B[App controller]
+    B --> C[Services API / Bookings API]
+    C --> D[HTTP client]
+    D --> E[Express mock REST API]
+    E --> F[CSV service dataset]
+    E --> G[In-memory booking store]
+    C --> H[Response validation]
+    H --> I[UI components]
+    I --> J[Safe DOM helpers]
+    J --> A
+```
+
+### Request lifecycle
+
+<details>
+<summary><strong>How a request moves through the application</strong></summary>
+
+1. A user action is handled by `src/js/main.js` or `src/js/ui/bookingModal.js`.
+2. The relevant domain client in `src/js/api/` calls the shared HTTP client.
+3. The HTTP client uses `fetch()`, `async/await`, and an `AbortController` timeout.
+4. The response is checked by the validation layer before it reaches the UI.
+5. UI components create elements through safe DOM helpers.
+6. API failures are normalized into readable messages with recovery actions.
+
+</details>
+
+## 🔌 API reference
+
+**Local base URL:** `http://localhost:3000/api`  
+**Content type for JSON requests:** `application/json`
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/services` | List services; supports search, duration, sorting, and scenario parameters |
+| `GET` | `/api/services/:id` | Retrieve one service and its slot information |
+| `GET` | `/api/bookings` | Retrieve bookings created during the current server session |
+| `POST` | `/api/bookings` | Validate and create a booking in the in-memory store |
+
+### Query parameters
+
+For `GET /api/services`:
+
+| Parameter | Accepted values / behavior |
+| --- | --- |
+| `q` | Case-insensitive search text (maximum 80 characters) |
+| `duration` | `all`, `short`, `standard`, or `extended` |
+| `sort` | `default`, `price_asc`, `price_desc`, or `duration_asc` |
+| `scenario` | `normal`, `empty`, or `error` |
+
+The `scenario` parameter is also available on the booking routes for QA simulation.
+
+### Example: fetch services
 
 ```bash
-# Install dependencies (if needed)
+curl "http://localhost:3000/api/services?q=design&sort=price_asc"
+```
+
+### Example: create a booking
+
+```bash
+curl -X POST "http://localhost:3000/api/bookings" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "service_id": "SVC-101",
+    "customer_name": "Example Customer",
+    "customer_email": "customer@example.com",
+    "selected_slot": "2026-12-28T10:00:00+05:00",
+    "notes": "Please confirm the session details."
+  }'
+```
+
+### Response and error behavior
+
+| Status | Meaning |
+| --- | --- |
+| `200` | Successful read or empty scenario response |
+| `201` | Booking created |
+| `400` | Invalid input, malformed service ID, or unavailable slot |
+| `404` | Service or route not found |
+| `405` | Unsupported HTTP method |
+| `409` | The selected service slot has already been booked |
+| `415` | Request content type is not JSON |
+| `503` | Simulated API failure scenario |
+
+For full request/response examples, see [API-DOCUMENTATION.md](./API-DOCUMENTATION.md).
+
+## 💻 Getting started
+
+### Requirements
+
+- Node.js **22 or later**
+- npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Muhammad-Abdullah123/Booking-Services-Mock-API.git
+cd Booking-Services-Mock-API
+```
+
+### 2. Install dependencies
+
+```bash
 npm install
+```
 
-# Run automated unit tests
-npm test
+### 3. Start the development server
 
-# Start the Express mock API + frontend on http://localhost:3000
+```bash
 npm run dev
+```
 
-# Build production bundle
+Open **http://localhost:3000** in your browser.
+
+### 4. Run quality checks
+
+```bash
+npm test
+npm run lint
 npm run build
 ```
 
+<details>
+<summary><strong>Available npm scripts</strong></summary>
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Express API with the Vite development middleware |
+| `npm start` | Start the local server |
+| `npm test` | Run automated unit tests |
+| `npm run lint` | Run TypeScript checks (`tsc --noEmit`) |
+| `npm run build` | Create the frontend production build |
+| `npm run preview` | Build the frontend and start the server in production mode |
+| `npm run clean` | Remove generated build output |
+
+</details>
+
+## 🧪 Testing and quality checks
+
+The project uses Node's built-in test runner through `tsx`.
+
+<details>
+<summary><strong>Automated test coverage — 11 passing tests</strong></summary>
+
+| Coverage area | Verified behavior |
+| --- | --- |
+| CSV data | Preserves the expected fields and blank slot values |
+| Booking creation | Creates a confirmed booking and reserves its slot |
+| Validation | Rejects missing or invalid booking details |
+| Slot integrity | Rejects unavailable slots and duplicate bookings |
+| Service lookup | Handles malformed and unknown service IDs |
+| CSV parser | Supports quoted commas, escaped quotes, and multiline fields |
+| CSV validation | Rejects malformed quoting, inconsistent columns, and duplicate IDs |
+| Date-time validation | Rejects impossible calendar dates and invalid offsets |
+| Filtering | Covers search, duration filtering, sorting, and scenario allowlisting |
+
+**Latest recorded CI result:** 11 tests passed, 0 failed; TypeScript checks and the Vite production build succeeded on Node.js 22.24.0.
+
+[View the recorded GitHub Actions run](https://github.com/Muhammad-Abdullah123/Booking-Services-Mock-API/actions/runs/51658680260) · [Read the detailed test report](./TEST-REPORT.md)
+
+</details>
+
+The test report also documents HTTP contract checks and browser validation, including responsive layout, theme persistence, and accessibility checks. These are recorded validation results, not a claim that every possible browser or production environment has been tested.
+
+## 📁 Project structure
+
+```text
+.
+├── data/
+│   └── services.csv
+├── server/
+│   ├── booking.test.ts
+│   └── services.ts
+├── src/
+│   ├── js/
+│   │   ├── api/
+│   │   │   ├── bookingsApi.js
+│   │   │   ├── httpClient.js
+│   │   │   └── servicesApi.js
+│   │   ├── ui/
+│   │   │   ├── bookingModal.js
+│   │   │   ├── components.js
+│   │   │   └── dom.js
+│   │   ├── config.js
+│   │   ├── errorHandler.js
+│   │   ├── main.js
+│   │   ├── notifications.js
+│   │   ├── theme.js
+│   │   └── validators.js
+│   └── styles/
+│       ├── base.css
+│       ├── components.css
+│       └── tokens.css
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── index.html
+├── server.ts
+├── API-DOCUMENTATION.md
+├── ASSUMPTIONS.md
+├── SECURITY-REVIEW.md
+├── TEST-REPORT.md
+└── README.md
+```
+
+## 🔐 Important implementation notes
+
+- The service CSV contains synthetic practice data.
+- Booking records are kept in memory. Restarting the server clears the session's bookings.
+- The API routes are proposed local mock endpoints implemented for this project; they are not connected to a production booking provider.
+- The project does not currently provide production authentication, role-based authorization, or persistent database storage.
+- Do not use real customer or payment information with this mock service.
+- Before production use, add persistent storage, authentication and authorization, transactional slot reservation, deployment configuration, and broader integration/security testing.
+
+## 🗺️ Roadmap
+
+- [ ] Add a persistent database and migrations.
+- [ ] Add secure authentication and role-based access control.
+- [ ] Make slot reservation transactional to prevent race conditions.
+- [ ] Add API schema documentation and contract tests.
+- [ ] Add broader integration and browser automation coverage.
+- [ ] Prepare production deployment and observability.
+
+## 📚 Documentation
+
+| File | Description |
+| --- | --- |
+| [API-DOCUMENTATION.md](./API-DOCUMENTATION.md) | Endpoint definitions, parameters, payloads, and status codes |
+| [TEST-REPORT.md](./TEST-REPORT.md) | Recorded unit, HTTP, and browser test results |
+| [SECURITY-REVIEW.md](./SECURITY-REVIEW.md) | Security review and implemented safeguards |
+| [ASSUMPTIONS.md](./ASSUMPTIONS.md) | Dataset assumptions, provenance, and project limitations |
+
 ---
 
-## Learning Guide: How API Requests Flow
+<div align="center">
 
-1. User interacts with the page (load, search, filter, open service, submit booking).
-2. `src/js/main.js` or `bookingModal.js` calls a domain module (`servicesApi.js` / `bookingsApi.js`).
-3. That module delegates to `httpClient.js`, which runs `fetch()` with `async/await`, a timeout guard, and safe JSON parsing.
-4. `validators.js` verifies the returned JSON matches expected fields before passing data to `components.js`.
-5. `dom.js` writes every dynamic value using `textContent` so untrusted text can never run as HTML/script.
-6. On failure (`400`, `404`, `409`, `503`, or timeout), `errorHandler.js` converts the error into a friendly message rendered with a retry action.
+**Built as a hands-on exercise in frontend architecture, REST API integration, validation, accessibility, and testing.**
 
----
+[Back to top](#northstar-studio)
 
-## Related Documentation
-
-- `SECURITY-REVIEW.md` — Threat model and pre-implementation security controls.
-- `ASSUMPTIONS.md` — Dataset provenance, exact field names, PKR/ISO assumptions, and limitations.
-- `API-DOCUMENTATION.md` — Full proposed REST endpoint contracts and examples.
-- `TEST-REPORT.md` — Observed automated, HTTP, and browser validation evidence.
+</div>
