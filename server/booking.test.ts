@@ -45,7 +45,7 @@ test('TEST 1: normal booking creates confirmed record and marks slot reserved', 
 
   assert.equal(result.ok, true);
   if (result.ok) {
-    assert.equal(result.booking.booking_id, 'BK-2026-1001');
+    assert.match(result.booking.booking_id, new RegExp('^BK-' + new Date().getFullYear() + '-1001$'));
     assert.equal(result.booking.price, 28000);
     assert.equal(result.booking.status, 'confirmed');
   }
