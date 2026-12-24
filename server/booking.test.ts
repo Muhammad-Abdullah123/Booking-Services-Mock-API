@@ -23,6 +23,37 @@ test('parses synthetic CSV preserving exact 5 required field names', () => {
   assert.equal(first.available_slot, '2026-12-28T10:00:00+05:00');
 });
 
+
+test('CSV parser supports quoted commas, escaped quotes, and multiline fields', () => {
+  const csv = [
+    'service_id,name,duration_min,price,available_slot',
+    'SVC-901,"Strategy, Research",45,12000,',
+    'SVC-902,"A ""quoted"" service",60,15000,',
+    'SVC-903,"Line one',
+    'line two",75,18000,',
+  ].join('\n');
+  const services = parseServicesCsv(csv);
+  assert.equal(services[0].name, 'Strategy, Research');
+  assert.equal(services[1].name, 'A "quoted" service');
+  assert.equal(services[2].name, 'Line one\nline two');
+});
+
+test('CSV parser rejects malformed quotes, inconsistent columns, and duplicate IDs', () => {
+  assert.throws(() => parseServicesCsv(
+    'service_id,name,duration_min,price,available_slot\nSVC-901,"Unclosed,45,12000,'
+  ), /quoted field was not closed/);
+
+  assert.throws(() => parseServicesCsv(
+    'service_id,name,duration_min,price,available_slot\nSVC-901,Too few,45'
+  ), /expected 5 columns/);
+
+  assert.throws(() => parseServicesCsv([
+    'service_id,name,duration_min,price,available_slot',
+    'SVC-901,First,45,12000,',
+    'SVC-901,Second,60,15000,',
+  ].join('\n')), /duplicate service_id/);
+});
+
 test('preserves blank available_slot without silently inventing a value', () => {
   const csvWithMissing = [
     'service_id,name,duration_min,price,available_slot',
