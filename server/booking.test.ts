@@ -23,6 +23,37 @@ test('parses synthetic CSV preserving exact 5 required field names', () => {
   assert.equal(first.available_slot, '2026-12-28T10:00:00+05:00');
 });
 
+
+test('CSV parser supports quoted commas, escaped quotes, and multiline fields', () => {
+  const csv = [
+    'service_id,name,duration_min,price,available_slot',
+    'SVC-901,"Strategy, Research",45,12000,',
+    'SVC-902,"A ""quoted"" service",60,15000,',
+    'SVC-903,"Line one',
+    'line two",75,18000,',
+  ].join('\n');
+  const services = parseServicesCsv(csv);
+  assert.equal(services[0].name, 'Strategy, Research');
+  assert.equal(services[1].name, 'A "quoted" service');
+  assert.equal(services[2].name, 'Line one\nline two');
+});
+
+test('CSV parser rejects malformed quotes, inconsistent columns, and duplicate IDs', () => {
+  assert.throws(() => parseServicesCsv(
+    'service_id,name,duration_min,price,available_slot\nSVC-901,"Unclosed,45,12000,'
+  ), /quoted field was not closed/);
+
+  assert.throws(() => parseServicesCsv(
+    'service_id,name,duration_min,price,available_slot\nSVC-901,Too few,45'
+  ), /expected 5 columns/);
+
+  assert.throws(() => parseServicesCsv([
+    'service_id,name,duration_min,price,available_slot',
+    'SVC-901,First,45,12000,',
+    'SVC-901,Second,60,15000,',
+  ].join('\n')), /duplicate service_id/);
+});
+
 test('preserves blank available_slot without silently inventing a value', () => {
   const csvWithMissing = [
     'service_id,name,duration_min,price,available_slot',
@@ -98,6 +129,21 @@ test('TEST 3: invalid or unavailable booking slot is rejected with 400', () => {
   if (!undeclaredSlot.ok) {
     assert.equal(undeclaredSlot.status, 400);
     assert.equal(undeclaredSlot.code, 'SLOT_UNAVAILABLE');
+  }
+});
+
+test('ISO date-time validation rejects impossible calendar dates and offsets', () => {
+  const store = createBookingStore(parseServicesCsv(sampleCsv));
+  const result = store.createBooking({
+    service_id: 'SVC-101',
+    customer_name: 'Test User',
+    customer_email: 'test@example.com',
+    selected_slot: '2026-02-30T10:00:00+05:00',
+  });
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.equal(result.code, 'VALIDATION_ERROR');
+    assert.ok(result.fieldErrors.selected_slot);
   }
 });
 
