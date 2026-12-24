@@ -58,6 +58,16 @@ The frontend uses **pure semantic HTML5, modern CSS3, and modular Vanilla ES6+ J
 
 ---
 
+## Data Integrity & Continuous Integration
+
+The mock API validates the source dataset before exposing it:
+- CSV parsing supports quoted commas, escaped quotes, and multiline values.
+- Malformed quoting, inconsistent column counts, duplicate service IDs, and invalid numeric values fail with a clear startup error.
+- Booking date-times are checked against real calendar dates and valid ISO 8601 timezone offsets.
+- Booking IDs use the current calendar year instead of a hardcoded year.
+
+GitHub Actions runs the unit tests, TypeScript checks, and production frontend build on pushes to `main`, `fix/**`, and `quality/**`, and on pull requests targeting `main`.
+
 ## Running & Testing Locally
 
 ```bash
